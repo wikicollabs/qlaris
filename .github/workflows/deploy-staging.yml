@@ -67,12 +67,14 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -H login.toolforge.org >> ~/.ssh/known_hosts
 
-                  - name: Build and deploy staging
+      - name: Build and deploy staging
+        env:
+          TOOLFORGE_USER: ${{ vars.TOOLFORGE_USER }}
         run: |
-          ssh \
-            -T \
-            -i ~/.ssh/id_ed25519 \
-            "${{ vars.TOOLFORGE_USER }}@login.toolforge.org" \
+          set -euo pipefail
+          test -n "$TOOLFORGE_USER"
+          ssh -T -i ~/.ssh/id_ed25519 \
+            "$TOOLFORGE_USER@login.toolforge.org" \
             "become qlaris-staging bash -s" <<'REMOTE'
           set -euo pipefail
 
@@ -91,6 +93,8 @@ jobs:
           echo "Build ID: $BUILD_ID"
 
           DEADLINE=$((SECONDS + 900))
+
+          echo "Checking build result..."
 
           while true; do
             BUILD_RESULT=$(toolforge build show "$BUILD_ID" --json)
@@ -121,15 +125,13 @@ jobs:
             sleep 10
           done
 
-          echo "Restarting staging webservice..."
-
+          echo "Restarting Qlaris staging webservice..."
           toolforge webservice \
             --mount none \
             --health-check-path /api/health \
             buildservice restart
 
           echo "Checking webservice status..."
-
           toolforge webservice status
 
           echo "Qlaris staging deployment completed."
