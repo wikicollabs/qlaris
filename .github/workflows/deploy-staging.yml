@@ -67,39 +67,69 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -H login.toolforge.org >> ~/.ssh/known_hosts
 
-      - name: Build and deploy staging
-        env:
-          TOOLFORGE_USER: ${{ vars.TOOLFORGE_USER }}
+                  - name: Build and deploy staging
         run: |
-          set -euo pipefail
-          test -n "$TOOLFORGE_USER"
-          ssh -T -i ~/.ssh/id_ed25519 \
-            "$TOOLFORGE_USER@login.toolforge.org" \
+          ssh \
+            -T \
+            -i ~/.ssh/id_ed25519 \
+            "${{ vars.TOOLFORGE_USER }}@login.toolforge.org" \
             "become qlaris-staging bash -s" <<'REMOTE'
           set -euo pipefail
 
           echo "Building Qlaris staging..."
-          toolforge build start \
+
+          BUILD_RESPONSE=$(toolforge build start \
             https://github.com/wikicollabs/qlaris.git \
             --ref staging \
-            --use-latest-versions
+            --use-latest-versions \
+            --json \
+            --detach)
 
-          echo "Checking build result..."
-          build_status="$(toolforge build show)"
-          printf '%s\n' "$build_status"
+          BUILD_ID=$(printf '%s\n' "$BUILD_RESPONSE" | \
+            python3 -c 'import json, sys; print(json.load(sys.stdin)["new_build"]["name"])')
 
-          if ! grep -Eq '^Status: ok([[:space:]]|$|\()' <<< "$build_status"; then
-            echo "Build did not succeed. Aborting."
-            exit 1
-          fi
+          echo "Build ID: $BUILD_ID"
 
-          echo "Restarting Qlaris staging webservice..."
+          DEADLINE=$((SECONDS + 900))
+
+          while true; do
+            BUILD_RESULT=$(toolforge build show "$BUILD_ID" --json)
+
+            STATUS=$(printf '%s\n' "$BUILD_RESULT" | \
+              python3 -c 'import json, sys; print(json.load(sys.stdin)["build"]["status"])')
+
+            echo "Build status: $STATUS"
+
+            case "$STATUS" in
+              ok)
+                echo "Build succeeded."
+                break
+                ;;
+              running|pending)
+                ;;
+              *)
+                echo "Build did not succeed. Aborting."
+                exit 1
+                ;;
+            esac
+
+            if [ "$SECONDS" -ge "$DEADLINE" ]; then
+              echo "Build timed out. Aborting."
+              exit 1
+            fi
+
+            sleep 10
+          done
+
+          echo "Restarting staging webservice..."
+
           toolforge webservice \
             --mount none \
             --health-check-path /api/health \
             buildservice restart
 
           echo "Checking webservice status..."
+
           toolforge webservice status
 
           echo "Qlaris staging deployment completed."
