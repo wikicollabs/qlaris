@@ -8,18 +8,40 @@ export const LOADING_DURATION = 2000;
 export const COVER_DURATION = 1500;
 export const COVER_ART_TIMEOUT = 10000;
 export const SUBMIT_DURATION = 2000;
-export const SUCCESS_DURATION = 2000;
+export const SUBMIT_EXIT_DELAY = 750;
+export const SUBMIT_EXIT_DURATION = 500;
+export const SUBMIT_SPLASH_DURATION = 600;
+export const SUBMIT_EXIT_EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
+export const SUBMIT_ROTATION = 2;
+export const FLIP_DURATION = 500;
+export const FLIP_EASE = 'ease-out';
+export const FLIP_PERSPECTIVE = 1000;
+export const FLIP_ANGLE = 180;
 export const REQUEST_TIMEOUT = 10000;
+export const FIGMA_EASE_OUT = 'ease-out';
 export const SKIP_DURATION = 400;
+export const SKIP_DRAG_DURATION = 700;
+export const SKIP_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 export const SKIP_ROTATION = 2;
 export const SKIP_OFFSET = 8;
-export const SKIP_EASE_IN = 'cubic-bezier(0.32, 0, 0.67, 0)';
-export const SKIP_EASE_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
+export const SKIP_DRAG_THRESHOLD = 6;
+export const SKIP_DRAG_DISTANCE = 0.2;
+export const SKIP_DRAG_VELOCITY = 0.5;
+export const SKIP_DRAG_RESISTANCE = 1.35;
+export const SKIP_DRAG_RESISTANCE_RANGE = 100;
+export const SKIP_BOUNCE_DURATION = 350;
 export const STACK_STEP = '0.5rem';
 export const STACK_DURATION = 200;
-export const STACK_EASE = 'ease-out';
-export const EDITOR_DURATION = 600;
-export const EDITOR_EASE = SKIP_EASE_OUT;
+export const STACK_EASE = FIGMA_EASE_OUT;
+export const EXPAND_DURATION = 200;
+export const EXPAND_EASE = FIGMA_EASE_OUT;
+export const EXPAND_TOP_CATCHUP = 0.35;
+export const DISSOLVE_DURATION = 200;
+export const DISSOLVE_EASE = FIGMA_EASE_OUT;
+export const SUBMIT_REVEAL_DURATION = DISSOLVE_DURATION;
+export const SUBMIT_REVEAL_EASE = DISSOLVE_EASE;
+export const SPLASH_DISSOLVE_DURATION = 268;
+export const SPLASH_DISSOLVE_SPRING = { mass: 2, stiffness: 2200, damping: 120 };
 export const TOAST_DURATION = 2750;
 export const TOAST_DISMISS_GRACE = 1000;
 export const MIN_YEAR = 1800;
@@ -40,7 +62,7 @@ export const DEFAULT_CARD = {
   performer: { id: 'Q23215', label: 'Adele' },
   description: '2008 debut studio album by Adele',
   cover: albumCover,
-  coverSource: 'Cover Art Archive',
+  coverSource: 'Wikimedia Commons',
 };
 
 export const CARDS = {
@@ -62,7 +84,7 @@ export const CARDS = {
     performer: { id: 'Q2811247', label: 'The 1975' },
     description: '2016 studio album by The 1975',
     cover: albumCover,
-    coverSource: 'Cover Art Archive',
+    coverSource: 'Wikimedia Commons',
   },
 };
 
@@ -109,12 +131,6 @@ export const PREFILLED_VALUES = {
     lists: { [recordLabelField.property]: ['Q1123947', 'Q330629'] },
   },
 };
-
-export const titleLanguages = [
-  { value: 'en', label: 'English (en)' },
-  { value: 'th', label: 'ไทย (th)' },
-  { value: 'ru', label: 'русский (ru)' },
-];
 
 const monthFormatter = new Intl.DateTimeFormat(undefined, { month: 'long' });
 

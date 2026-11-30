@@ -1,7 +1,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { cdxIconError, cdxIconInfo } from '@wikimedia/codex-icons';
 import { findCategory } from '../../data/categories';
-import { translate } from '../../locale';
+import { isRtl, translate } from '../../locale';
 import {
   CARDS,
   COVER_ART_TIMEOUT,
@@ -18,26 +18,31 @@ import {
   STACK_EASE,
   STACK_STEP,
   SUBMIT_DURATION,
-  SUCCESS_DURATION,
+  SUBMIT_EXIT_DELAY,
+  SUBMIT_EXIT_DURATION,
+  SUBMIT_EXIT_EASE,
+  SUBMIT_ROTATION,
   TOAST_DURATION,
   YEAR_INPUT_ID,
   dateField,
   fields,
   months,
   titleField,
-  titleLanguages,
 } from './CardViewConfig';
 import {
   animate,
   fieldId,
   focusById,
   formatEntity,
-  reloadPage,
   settleAfter,
   splitEntityLabel,
 } from './CardViewHelpers';
+import { titleLanguages } from '../../services/titleLanguages';
 import { useCardChanges } from './UseCardChanges';
+import { useCardDissolve } from './UseCardDissolve';
 import { useCardEditor } from './UseCardEditor';
+import { useCardExpand } from './UseCardExpand';
+import { useCardFlip } from './UseCardFlip';
 import { useCardSkip } from './UseCardSkip';
 
 export function useCardView(props, emit) {
@@ -67,13 +72,15 @@ export function useCardView(props, emit) {
   let activePrefetches = 0;
   let isUnmounted = false;
   let coverTimer = null;
+  let loadController = null;
+  let failedStep = 'load';
 
   const card = computed(() =>
     currentItem.value
       ? {
           ...currentItem.value,
           cover: currentCoverArt.value?.url ?? DEFAULT_CARD.cover,
-          coverSource: currentCoverArt.value?.url ? 'Cover Art Archive' : null,
+          coverSource: currentCoverArt.value?.url ? 'Wikimedia Commons' : null,
         }
       : DEFAULT_CARD
   );
@@ -129,7 +136,7 @@ export function useCardView(props, emit) {
       heading: translate('card-load-error-heading'),
       message: translate('card-load-error-message'),
       actionLabel: translate('card-load-error-action'),
-      onAction: reloadPage,
+      onAction: () => retryLoad(),
     },
     empty: {
       icon: cdxIconInfo,
@@ -159,12 +166,13 @@ export function useCardView(props, emit) {
     focusById(NEXT_BUTTON_ID);
   };
 
-  const showCover = () => {
+  const showCover = (revealAt = 0) => {
     clearTimeout(coverTimer);
     phase.value = 'cover';
+    const wait = Math.max(0, revealAt - performance.now());
     coverTimer = setTimeout(() => {
       phase.value = 'form';
-    }, COVER_DURATION);
+    }, wait + COVER_DURATION);
     timers.push(coverTimer);
   };
 
@@ -187,13 +195,15 @@ export function useCardView(props, emit) {
     });
   };
 
+  const { expand, collapse } = useCardExpand({ cardRef });
+
   const {
     resetEdit,
     snapshotEditor,
     restoreEditor,
     initialValues,
     ...editor
-  } = useCardEditor({ card, cardNumber, isPreview, timers });
+  } = useCardEditor({ card, cardNumber, isPreview, timers, expand, collapse });
 
   const changes = useCardChanges({
     savedTitle: editor.savedTitle,
@@ -202,7 +212,7 @@ export function useCardView(props, emit) {
     initialValues,
   });
 
-  const { advance, ...skipApi } = useCardSkip({
+  const { advance, isBusy, ...skipApi } = useCardSkip({
     cardRef,
     contentRef,
     cardNumber,
@@ -219,12 +229,16 @@ export function useCardView(props, emit) {
     resetEdit,
     snapshotEditor,
     restoreEditor,
-    onAdvance: (number) => loadDiscoveredItem(number),
+    onAdvance: (number, revealAt, holdCoverUntil) => loadDiscoveredItem(number, revealAt, holdCoverUntil),
     onUndo: () => {
       navigationController?.abort();
       clearCover();
     },
   });
+
+  useCardDissolve({ cardRef, contentRef, phase, isPreview, submission, isBusy });
+
+  useCardFlip({ cardRef, contentRef, phase, isPreview, submission, isBusy });
 
   const preloadCoverImage = (url, signal) =>
     new Promise((resolve, reject) => {
@@ -356,7 +370,16 @@ export function useCardView(props, emit) {
     processPrefetchQueue();
   };
 
-  const loadDiscoveredItem = async (number) => {
+  const retryLoad = () => {
+    if (failedStep === 'navigate') {
+      loadDiscoveredItem(cardNumber.value);
+      return;
+    }
+
+    loadCard();
+  };
+
+  const loadDiscoveredItem = async (number, revealAt = 0, holdCoverUntil = 0) => {
     clearCover();
     navigationController?.abort();
 
@@ -391,16 +414,29 @@ export function useCardView(props, emit) {
 
       if (signal.aborted || isUnmounted) return;
 
+      const hold = holdCoverUntil - performance.now();
+
+      if (hold > 0) {
+        await new Promise((resolve) => {
+          const holdTimer = setTimeout(resolve, hold);
+          timers.push(holdTimer);
+          signal.addEventListener('abort', resolve, { once: true });
+        });
+
+        if (signal.aborted || isUnmounted) return;
+      }
+
       currentItem.value = item;
       currentCoverArt.value = coverArt;
       resetEdit();
 
-      showCover();
+      showCover(revealAt);
       prefetchUpcomingItems(number);
     } catch (error) {
       if (signal.aborted || isUnmounted) return;
 
       console.error('[Qlaris] Unable to load item:', error);
+      failedStep = 'navigate';
       phase.value = 'error';
     }
   };
@@ -469,7 +505,19 @@ export function useCardView(props, emit) {
     try {
       await submitContribution(controller.signal);
       submission.value = 'success';
-      timers.push(setTimeout(() => advance({ undoable: false }), SUCCESS_DURATION));
+      timers.push(
+        setTimeout(
+          () =>
+            advance({
+              undoable: false,
+              axis: 'horizontal',
+              duration: SUBMIT_EXIT_DURATION,
+              easing: SUBMIT_EXIT_EASE,
+              rotation: isRtl.value ? -SUBMIT_ROTATION : SUBMIT_ROTATION,
+            }),
+          SUBMIT_EXIT_DELAY
+        )
+      );
     } catch (err) {
       if (isUnmounted) return;
       console.error('[Qlaris] Unable to submit contribution:', err);
@@ -478,15 +526,24 @@ export function useCardView(props, emit) {
   };
 
   const loadCard = async () => {
+    loadController = new AbortController();
+    const signal = AbortSignal.any([controller.signal, loadController.signal]);
+
     const timeout = setTimeout(
-      () => controller.abort(new Error('Request timed out')),
+      () => loadController.abort(new Error('Request timed out')),
       REQUEST_TIMEOUT
     );
 
-    try {
-      discoveredItems.value = await fetchDiscovery(controller.signal);
+    failedStep = 'load';
+    discoveredItems.value = [];
+    currentItem.value = null;
+    currentCoverArt.value = null;
+    phase.value = 'loading';
 
-      if (controller.signal.aborted || isUnmounted) return;
+    try {
+      discoveredItems.value = await fetchDiscovery(signal);
+
+      if (signal.aborted || isUnmounted) return;
 
       if (discoveredItems.value.length === 0) {
         phase.value = 'empty';
@@ -494,15 +551,15 @@ export function useCardView(props, emit) {
       }
 
       const id = discoveredItems.value[0];
-      const item = await fetchItem(id, controller.signal);
+      const item = await fetchItem(id, signal);
 
-      if (controller.signal.aborted || isUnmounted) return;
+      if (signal.aborted || isUnmounted) return;
 
       clearTimeout(timeout);
 
-      const coverArt = await prepareCoverArt(id, controller.signal);
+      const coverArt = await prepareCoverArt(id, signal);
 
-      if (controller.signal.aborted || isUnmounted) return;
+      if (signal.aborted || isUnmounted) return;
 
       currentItem.value = item;
       currentCoverArt.value = coverArt;
@@ -514,7 +571,7 @@ export function useCardView(props, emit) {
 
       clearTimeout(timeout);
     } catch (err) {
-      if (controller.signal.aborted && isUnmounted) return;
+      if (isUnmounted) return;
 
       console.error('[Qlaris] Unable to load card:', err);
       phase.value = 'error';
@@ -530,6 +587,7 @@ export function useCardView(props, emit) {
   onBeforeUnmount(() => {
     isUnmounted = true;
     controller.abort();
+    loadController?.abort();
     navigationController?.abort();
 
     prefetchControllers.forEach((prefetchController) => {

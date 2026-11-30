@@ -8,7 +8,7 @@
       'cdx-select-with-search--expanded': isExpanded,
       'cdx-select-with-search--flipped': isFlippedAbove,
     }"
-    @focusin="isFocused = true"
+    @focusin="onFocusIn"
     @focusout="onFocusOut"
   >
     <div class="cdx-select-with-search__trigger-stack">
@@ -153,11 +153,7 @@ const menuId = useId();
 
 let stopAutoUpdate = null;
 
-const visualStatus = computed(() =>
-  isExpanded.value || isFocused.value
-    ? 'default'
-    : props.status
-);
+const visualStatus = computed(() => props.status);
 
 const selectedLabel = computed(() => {
   const selectedItem = props.menuItems.find(
@@ -169,16 +165,34 @@ const selectedLabel = computed(() => {
     : '';
 });
 
+const normalize = (text) =>
+  text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase().trim();
+
+const searchIndex = computed(() =>
+  props.menuItems.map((item) => {
+    const label = normalize(item.label ?? String(item.value));
+    const value = normalize(String(item.value));
+
+    return { item, label, value, key: `${label} ${value}` };
+  })
+);
+
 const filteredMenuItems = computed(() => {
-  const query = searchQuery.value.trim().toLowerCase();
+  const query = normalize(searchQuery.value);
 
   if (!query) {
     return props.menuItems;
   }
 
-  return props.menuItems.filter((item) =>
-    (item.label ?? String(item.value)).toLowerCase().includes(query)
-  );
+  const rank = ({ label, value }) => {
+    if (value === query) return 0;
+    return label.startsWith(query) ? 1 : 2;
+  };
+
+  return searchIndex.value
+    .filter(({ key }) => key.includes(query))
+    .sort((a, b) => rank(a) - rank(b))
+    .map(({ item }) => item);
 });
 
 const activeDescendantId = computed(() =>
@@ -262,6 +276,12 @@ function onMenuToggle(event) {
   }
 
   stopMenuAutoUpdate();
+}
+
+function onFocusIn() {
+  if (isFocused.value) return;
+  isFocused.value = true;
+  emit('focus');
 }
 
 function openMenu() {
@@ -362,8 +382,12 @@ function onFocusOut(event) {
     return;
   }
 
-  isFocused.value = false;
-  emit('blur');
+  nextTick(() => {
+    if (wrapperRef.value?.contains(document.activeElement)) return;
+    if (!isFocused.value) return;
+    isFocused.value = false;
+    emit('blur');
+  });
 }
 
 onBeforeUnmount(() => {

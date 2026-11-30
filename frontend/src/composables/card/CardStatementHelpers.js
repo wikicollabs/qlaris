@@ -1,6 +1,6 @@
-
 import { dateFormatters } from './CardViewConfig';
 import { toDate, toIsoDate } from './CardViewHelpers';
+import { toTitleLanguage } from '../../services/titleLanguages';
 
 const PROPERTIES = ['P1476', 'P577', 'P264', 'P407'];
 const QID_PATTERN = /^Q[1-9]\d*$/;
@@ -31,7 +31,7 @@ const parseTitle = (statement) => {
 
   return {
     text: content.text,
-    language: { value: content.language, label: content.language },
+    language: toTitleLanguage(content.language),
   };
 };
 
@@ -86,11 +86,6 @@ const parseList = (statements, item) => {
   return { chips, selected, text: chips.map(({ label }) => label).join(', ') };
 };
 
-/**
- * Convert Wikidata statements into the current editor's value format.
- * For single-value fields, prefer a valid preferred-rank statement over normal rank.
- * Report properties with active statements that cannot be represented.
- */
 export const createStatementValues = (item) => {
   const values = { title: null, date: null, lists: {} };
   const unsupported = [];
