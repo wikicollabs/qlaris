@@ -1,0 +1,119 @@
+name: Deploy to Toolforge (Staging)
+
+on:
+  workflow_dispatch:
+    inputs:
+      passphrase:
+        description: "Enter deploy passphrase to confirm"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qlaris-staging-deploy
+  cancel-in-progress: false
+
+jobs:
+  check-passphrase:
+    name: Check deployment authorization
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verify passphrase
+        env:
+          ENTERED_PASSPHRASE: ${{ inputs.passphrase }}
+          EXPECTED_PASSPHRASE: ${{ secrets.DEPLOY_PASSPHRASE_STAGING }}
+        run: |
+          if [ -z "$EXPECTED_PASSPHRASE" ] ||
+             [ "$ENTERED_PASSPHRASE" != "$EXPECTED_PASSPHRASE" ]; then
+            echo "Wrong passphrase. Aborting."
+            exit 1
+          fi
+
+      - name: Verify branch
+        env:
+          GITHUB_REF_VALUE: ${{ github.ref }}
+        run: |
+          if [ "$GITHUB_REF_VALUE" != "refs/heads/staging" ]; then
+            echo "This workflow must be run from the staging branch."
+            exit 1
+          fi
+
+  deploy:
+    name: Build and deploy
+    needs: check-passphrase
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out staging
+        uses: actions/checkout@v5
+        with:
+          ref: staging
+
+      - name: Show requested commit
+        run: |
+          git log -1 --oneline
+          git rev-parse HEAD
+
+      - name: Set up Toolforge SSH
+        env:
+          TF_SSH_KEY: ${{ secrets.TF_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$TF_SSH_KEY"
+          mkdir -p ~/.ssh
+          printf '%s\n' "$TF_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H login.toolforge.org >> ~/.ssh/known_hosts
+
+      - name: Build and deploy staging
+        env:
+          TOOLFORGE_USER: ${{ vars.TOOLFORGE_USER }}
+        run: |
+          set -euo pipefail
+          test -n "$TOOLFORGE_USER"
+          ssh -T -i ~/.ssh/id_ed25519 \
+            "$TOOLFORGE_USER@login.toolforge.org" \
+            "become qlaris-staging bash -s" <<'REMOTE'
+          set -euo pipefail
+
+          echo "Building Qlaris staging..."
+          toolforge build start \
+            https://github.com/wikicollabs/qlaris.git \
+            --ref staging \
+            --use-latest-versions
+
+          echo "Checking build result..."
+          build_status="$(toolforge build show)"
+          printf '%s\n' "$build_status"
+
+          if ! grep -Eq '^Status: ok([[:space:]]|$|\()' <<< "$build_status"; then
+            echo "Build did not succeed. Aborting."
+            exit 1
+          fi
+
+          echo "Restarting Qlaris staging webservice..."
+          toolforge webservice \
+            --mount none \
+            --health-check-path /api/health \
+            buildservice restart
+
+          echo "Checking webservice status..."
+          toolforge webservice status
+
+          echo "Qlaris staging deployment completed."
+          REMOTE
+
+      - name: Deployment summary
+        if: success()
+        run: |
+          {
+            echo "## Qlaris staging deployment"
+            echo ""
+            echo "- Branch: staging"
+            echo "- Workflow commit: $GITHUB_SHA"
+            echo "- Runtime: Toolforge Build Service"
+            echo "- Build: successful"
+            echo "- Restart command: completed"
+          } >> "$GITHUB_STEP_SUMMARY"
