@@ -1,6 +1,7 @@
 import { nextTick, onBeforeUnmount, ref } from 'vue';
 import {
   DISSOLVE_DURATION,
+  DISSOLVE_EASE,
   SKIP_BOUNCE_DURATION,
   SKIP_DRAG_DISTANCE,
   SKIP_DRAG_DURATION,
@@ -165,7 +166,8 @@ export function useCardSkip({
       check();
     });
 
-  const canAnimate = () => Boolean(cardRef.value && contentRef.value) && isLoaded.value && animationsEnabled();
+  const canAnimate = (force = false) =>
+    Boolean(cardRef.value && contentRef.value) && isLoaded.value && (force || animationsEnabled());
 
   const snapshotState = () =>
     clone({
@@ -208,6 +210,7 @@ export function useCardSkip({
     axis = 'vertical',
     easing = SKIP_EASE,
     backdrop = null,
+    gesture = false,
   }) => {
     if (isAnimating) {
       discardGhost(backdrop);
@@ -215,14 +218,22 @@ export function useCardSkip({
     }
 
     const skippedNumber = cardNumber.value;
-    const animated = canAnimate();
-    const horizontal = axis === 'horizontal';
+    const force = !animationsEnabled();
+    const dissolve = force && !gesture;
+    const animated = canAnimate(force);
+    const horizontal = axis === 'horizontal' && !dissolve;
     let ghost = null;
     let leaving = null;
     let exitLayer = null;
     let stackShift = [];
 
     if (animated) {
+      if (dissolve) {
+        duration = DISSOLVE_DURATION;
+        easing = DISSOLVE_EASE;
+        backdrop = createBackdrop();
+      }
+
       if (horizontal) {
         if (!backdrop) backdrop = createBackdrop();
 
@@ -243,11 +254,13 @@ export function useCardSkip({
         stackShift = advanceStack({ slot: exitSlot, duration, easing });
       } else {
         ghost = createGhost('card-view__ghost--leaving');
-        leaving = animate(ghost, [{ transform: from }, { transform: getExitTransform(ghost, rotation, axis) }], {
-          duration,
-          easing,
-          fill: 'forwards',
-        });
+        leaving = animate(
+          ghost,
+          dissolve
+            ? [{ opacity: 1 }, { opacity: 0 }]
+            : [{ transform: from }, { transform: getExitTransform(ghost, rotation, axis) }],
+          { duration, easing, fill: 'forwards', force }
+        );
       }
 
       leaving.finished
@@ -329,8 +342,9 @@ export function useCardSkip({
             animate(cardRef.value, [{ opacity: 0 }, { opacity: 1 }], {
               duration: DISSOLVE_DURATION,
               delay: duration,
-              easing: SKIP_EASE,
+              easing: dissolve ? easing : SKIP_EASE,
               fill: 'backwards',
+              force,
             }),
           ],
           [ghost, backdrop]
@@ -371,7 +385,8 @@ export function useCardSkip({
     showToast(null);
     onUndo?.();
 
-    const animated = canAnimate();
+    const force = !animationsEnabled();
+    const animated = canAnimate(force);
     const under = animated ? createGhost('card-view__ghost--under') : null;
 
     restoreState(skipped.snapshot);
@@ -381,6 +396,20 @@ export function useCardSkip({
 
     nextTick().then(() => {
       const card = cardRef.value;
+
+      if (force) {
+        const fade = { duration: DISSOLVE_DURATION, easing: DISSOLVE_EASE, force };
+
+        settle(
+          [
+            animate(under, [{ opacity: 1 }, { opacity: 0 }], { ...fade, fill: 'forwards' }),
+            animate(card, [{ opacity: 0 }, { opacity: 1 }], { ...fade, fill: 'backwards' }),
+          ],
+          [under]
+        );
+        return;
+      }
+
       const [first, second, hidden] = getStackLayers();
       const backward = [{ transform: `translateY(-${STACK_STEP})` }, { transform: 'none' }];
       const options = { duration: skipped.duration, easing: SKIP_EASE };
@@ -477,6 +506,7 @@ export function useCardSkip({
     animate(card, [{ transform: from }, { transform: 'none' }], {
       duration: SKIP_BOUNCE_DURATION,
       easing: SKIP_EASE,
+      force: true,
     }).finished.then(() => {
       discardGhost(backdrop);
       isAnimating = false;
@@ -498,7 +528,7 @@ export function useCardSkip({
       if (Math.abs(delta) < SKIP_DRAG_THRESHOLD) return;
       drag.active = true;
       drag.target.setPointerCapture?.(drag.id);
-      if (canAnimate()) drag.backdrop = createBackdrop();
+      if (canAnimate(true)) drag.backdrop = createBackdrop();
     }
 
     const elapsed = event.timeStamp - drag.lastTime;
@@ -539,6 +569,7 @@ export function useCardSkip({
       duration: SKIP_DRAG_DURATION,
       rotation: current.angle,
       backdrop: current.backdrop,
+      gesture: true,
     });
   }
 

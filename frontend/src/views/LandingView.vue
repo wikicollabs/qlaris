@@ -119,7 +119,7 @@ onBeforeUnmount(stopGuard);
   padding: var(--spacing-6) var(--spacing-100);
 }
 
-/* LANDING VIEW - TABLET POTRAIT & DESKTOP */
+/* LANDING VIEW - TABLET PORTAIT & DESKTOP */
 @media (min-width: 640px) {
   .landing {
     flex: 1 0 0;

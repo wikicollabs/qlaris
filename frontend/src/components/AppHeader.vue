@@ -55,7 +55,7 @@ defineEmits(['login', 'logout']);
   height: 27px;
 }
 
-/* APP HEADER - TABLET POTRAIT & DESKTOP */
+/* APP HEADER - TABLET PORTAIT & DESKTOP */
 @media (min-width: 640px) {
   .app-header {
     gap: 0.5rem;

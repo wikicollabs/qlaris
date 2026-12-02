@@ -1,3 +1,11 @@
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('./assets/fonts/AtkinsonHyperlegibleNextVF-Variable.woff2') format('woff2');
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -184,4 +192,55 @@ html[font-size='extra-large'] {
 :root[data-animation='off']::view-transition-old(*),
 :root[data-animation='off']::view-transition-new(*) {
   animation: none !important;
+}
+
+:root[data-animation='off'] .cdx-toast-enter-active,
+:root[data-animation='off'] .cdx-toast-leave-active-system {
+  transition: opacity var(--dissolve-duration, 200ms) ease-out !important;
+}
+
+:root[data-animation='off'] .cdx-toast-enter-from,
+:root[data-animation='off'] .cdx-toast-leave-to {
+  transform: translate(-50%);
+}
+
+:root[data-bold-text] {
+  --font-weight-normal: 700;
+  --font-weight-semi-bold: 800;
+  --font-weight-bold: 900;
+  font-weight: 700;
+}
+
+:root[data-bold-text] :is(
+  .cdx-button,
+  .cdx-toggle-button,
+  .cdx-label__label__text,
+  .cdx-dialog__header .cdx-dialog__header__title,
+  .cdx-menu__group__label,
+  .cdx-menu-item--bold-label .cdx-menu-item__text__label
+) {
+  font-weight: 900;
+}
+
+:root[data-bold-text] :is(
+  .cdx-dialog__body,
+  .cdx-text-input__input,
+  .cdx-chip-input__input,
+  fieldset label.cdx-label__label .cdx-label__label__text,
+  .cdx-radio__label.cdx-label .cdx-label__label__text,
+  .cdx-toggle-switch .cdx-toggle-switch__label.cdx-label .cdx-label__label__text,
+  .cdx-progress-indicator__label .cdx-label__label__text
+) {
+  font-weight: 700;
+}
+
+:root[data-underline-links] a {
+  text-decoration: underline;
+}
+
+:root[data-alternative-font] {
+  --font-family-base: 'Atkinson Hyperlegible Next', sans-serif;
+  --font-family-system-sans: var(--font-family-base);
+  --font-family-heading-main: var(--font-family-base);
+  --font-family-serif: var(--font-family-base);
 }

@@ -4,7 +4,7 @@
     <h4 class="logout-view__title">
       {{ done ? $i18n('logout-success') : $i18n('logout-in-progress') }}
     </h4>
-    <cdx-progress-bar v-if="!done" :aria-label="$i18n('logout-in-progress')" />
+    <progress-bar v-if="!done" :aria-label="$i18n('logout-in-progress')" />
     <cdx-button
       v-else
       class="logout-view__button"
@@ -19,8 +19,9 @@
 </template>
 
 <script setup>
-import { CdxButton, CdxIcon, CdxProgressBar } from '@wikimedia/codex';
+import { CdxButton, CdxIcon } from '@wikimedia/codex';
 import { cdxIconSuccess } from '@wikimedia/codex-icons';
+import ProgressBar from '../components/ProgressBar.vue';
 
 defineProps({
   done: { type: Boolean, default: false },
@@ -70,7 +71,7 @@ defineEmits(['done']);
   padding: var(--spacing-6) var(--spacing-100);
 }
 
-/* LOGOUT VIEW - TABLE POTRAIT & DESKTOP */
+/* LOGOUT VIEW - TABLE PORTAIT & DESKTOP */
 @media (min-width: 640px) {
   .logout-view {
     align-self: stretch;

@@ -35,7 +35,6 @@
               <cdx-button
                 :id="fieldId(field.property)"
                 weight="quiet"
-                :aria-label="$i18n('card-edit-title')"
                 @click="openEdit"
               >
                 <cdx-icon :icon="cdxIconEdit" />
@@ -60,7 +59,6 @@
               <cdx-button
                 :id="fieldId(field.property)"
                 weight="quiet"
-                :aria-label="$i18n('card-edit-field')"
                 @click="openListEdit(field)"
               >
                 <cdx-icon :icon="cdxIconEdit" />
