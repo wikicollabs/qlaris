@@ -1,16 +1,22 @@
+import { ref, watchEffect } from 'vue';
+import { accessibility } from '../accessibility';
+
 let enabled = true;
+
+export const motionReduced = ref(false);
 
 export const animationsEnabled = () => enabled;
 
 export const setAnimationEnabled = (value) => {
   enabled = Boolean(value);
+  motionReduced.value = !enabled;
   document.documentElement.dataset.animation = enabled ? 'on' : 'off';
 };
 
 const noAnimation = { finished: Promise.resolve() };
 
-export const animateElement = (element, keyframes, options) =>
-  enabled ? element.animate(keyframes, options) : noAnimation;
+export const animateElement = (element, keyframes, { force = false, ...options } = {}) =>
+  enabled || force ? element.animate(keyframes, options) : noAnimation;
 
 export const runViewTransition = async (update, className) => {
   if (!enabled || !document.startViewTransition) {
@@ -30,5 +36,12 @@ export const runViewTransition = async (update, className) => {
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-setAnimationEnabled(!reducedMotion.matches);
-reducedMotion.addEventListener('change', (event) => setAnimationEnabled(!event.matches));
+const systemReduced = ref(reducedMotion.matches);
+
+reducedMotion.addEventListener('change', (event) => {
+  systemReduced.value = event.matches;
+});
+
+watchEffect(() =>
+  setAnimationEnabled(!systemReduced.value && !accessibility.value['reduce-motion'])
+);

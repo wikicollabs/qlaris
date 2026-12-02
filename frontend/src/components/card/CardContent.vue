@@ -24,7 +24,7 @@
         >
           <div v-if="submission === 'submitting'" class="card-view__result">
             <div class="card-view__submitting">
-              <cdx-progress-indicator>{{ $i18n('card-submit-progress') }}</cdx-progress-indicator>
+              <progress-indicator>{{ $i18n('card-submit-progress') }}</progress-indicator>
               <span class="card-view__submitting-text" aria-hidden="true">{{ $i18n('card-submit-progress') }}</span>
             </div>
           </div>
@@ -33,7 +33,6 @@
             v-else-if="submission === 'success'"
             class="card-view__success-icon"
             :icon="cdxIconSuccess"
-            :icon-label="$i18n('card-submit-success')"
           />
 
           <div v-else-if="submission === 'failed'" class="card-view__result card-view__result--failed">
@@ -82,9 +81,9 @@
 
           <template v-else>
             <cdx-icon class="card-view__card-icon" :icon="category.icon" />
-            <cdx-progress-indicator class="card-view__loading" show-label>
+            <progress-indicator class="card-view__loading" show-label>
               {{ $i18n('card-loading') }}
-            </cdx-progress-indicator>
+            </progress-indicator>
           </template>
         </div>
 
@@ -129,12 +128,13 @@
 
 <script setup>
 import { inject } from 'vue';
-import { CdxButton, CdxIcon, CdxProgressIndicator, CdxTextInput } from '@wikimedia/codex';
+import { CdxButton, CdxIcon, CdxTextInput } from '@wikimedia/codex';
 import { cdxIconError, cdxIconHome, cdxIconSuccess } from '@wikimedia/codex-icons';
 import CardCover from './CardCover.vue';
 import CardForm from './CardForm.vue';
 import CardPreview from './CardPreview.vue';
 import CardToast from './CardToast.vue';
+import ProgressIndicator from '../ProgressIndicator.vue';
 
 const cdxIconSkip =
   '<g transform="translate(3 4)"><path d="M7 5.5V6.5L1.5 12H0V0H1.5L7 5.5Z"/><path d="M14 5.5V6.5L8.5 12H7V0H8.5L14 5.5Z"/></g>';
@@ -514,6 +514,8 @@ const {
 
 .card-view__loading {
   --accent-color-base: var(--color-inverted-fixed);
+  --progress-color: var(--color-inverted-fixed);
+  --progress-icon-color: var(--color-inverted-fixed);
   position: absolute;
   bottom: var(--spacing-400);
   left: 50%;

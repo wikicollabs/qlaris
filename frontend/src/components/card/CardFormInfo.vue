@@ -51,7 +51,6 @@
           ref="collapseRef"
           class="card-view__collapse"
           weight="quiet"
-          :aria-label="$i18n('card-info-collapse')"
           @click="toggleInfo"
         >
           <cdx-icon class="card-view__collapse-icon" :icon="cdxIconCollapse" />
@@ -63,7 +62,6 @@
       ref="triggerRef"
       type="button"
       class="card-view__thumbnail"
-      :aria-label="$i18n('card-info-expand')"
       :aria-expanded="isInfoOpen"
       :inert="isInfoOpen || undefined"
       @click="toggleInfo"

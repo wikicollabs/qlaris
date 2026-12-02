@@ -98,6 +98,51 @@
     </cdx-dialog>
 
     <cdx-dialog
+      v-model:open="showAccessibilityDialog"
+      class="settings-accessibility-dialog"
+      :title="$i18n('settings-accessibility-label')"
+      :use-close-button="true"
+      :close-button-label="$i18n('cdx-dialog-close-button-label')"
+      :primary-action="{
+        label: $i18n('settings-apply'),
+        actionType: 'progressive',
+      }"
+      :default-action="{
+        label: $i18n('settings-cancel'),
+      }"
+      @primary="saveAccessibility"
+      @default="showAccessibilityDialog = false"
+    >
+      <div class="settings-dialog__body settings-accessibility">
+        <cdx-field
+          v-for="section in ACCESSIBILITY_SECTIONS"
+          :key="section.id"
+          :is-fieldset="true"
+        >
+          <template #label>
+            {{ $i18n(`settings-accessibility-${section.id}`) }}
+          </template>
+
+          <cdx-toggle-switch
+            v-for="option in section.options"
+            :key="option"
+            v-model="draftAccessibility[option]"
+            :align-switch="true"
+          >
+            {{ $i18n(`settings-accessibility-${option}`) }}
+
+            <template
+              v-if="DESCRIBED_OPTIONS.includes(option)"
+              #description
+            >
+              {{ $i18n(`settings-accessibility-${option}-description`) }}
+            </template>
+          </cdx-toggle-switch>
+        </cdx-field>
+      </div>
+    </cdx-dialog>
+
+    <cdx-dialog
       v-model:open="showLanguageDialog"
       :title="$i18n('settings-language-label')"
       :fixed-height="true"
@@ -192,6 +237,7 @@ import {
   CdxMenuButton,
   CdxRadio,
   CdxTextInput,
+  CdxToggleSwitch,
 } from '@wikimedia/codex';
 import {
   cdxIconBright,
@@ -207,6 +253,7 @@ import {
 } from '@wikimedia/codex-icons';
 import { LANGUAGES, locale as currentLanguage, setLocale, translate } from '../locale';
 import { THEMES, resolvedTheme, setTheme, theme as currentTheme } from '../theme';
+import { accessibility as currentAccessibility, setAccessibility } from '../accessibility';
 import { readStorage, writeStorage } from '../../utils/storage';
 
 const props = defineProps({
@@ -226,6 +273,12 @@ const TEXT_SIZE_STORAGE_KEY = 'qlaris_text_size';
 const TEXT_SIZES = ['small', 'medium', 'large', 'extra-large'];
 const DEFAULT_TEXT_SIZE = 'medium';
 
+const ACCESSIBILITY_SECTIONS = [
+  { id: 'animation', options: ['reduce-motion'] },
+  { id: 'text', options: ['underline-links', 'bold-text', 'alternative-font'] },
+];
+const DESCRIBED_OPTIONS = ['reduce-motion', 'alternative-font'];
+
 const APP_NAME = 'Qlaris';
 const TRANSLATE_URL = 'https://translatewiki.net/wiki/Translating:Qlaris';
 
@@ -240,10 +293,13 @@ const selectedItem = ref(null);
 const showThemeDialog = ref(false);
 const showLanguageDialog = ref(false);
 const showTextSizeDialog = ref(false);
+const showAccessibilityDialog = ref(false);
 
 const draftTheme = ref(currentTheme.value);
 const draftLanguage = ref(currentLanguage.value);
 const draftTextSize = ref(currentTextSize.value);
+
+const draftAccessibility = ref({ ...currentAccessibility.value });
 
 const languageQuery = ref('');
 
@@ -376,6 +432,11 @@ const openTextSizeDialog = () => {
   showTextSizeDialog.value = true;
 };
 
+const openAccessibilityDialog = () => {
+  draftAccessibility.value = { ...currentAccessibility.value };
+  showAccessibilityDialog.value = true;
+};
+
 const menuActions = {
   auth: () => {
     emit(props.authenticated ? 'logout' : 'login');
@@ -383,6 +444,7 @@ const menuActions = {
   theme: openThemeDialog,
   language: openLanguageDialog,
   textSize: openTextSizeDialog,
+  accessibility: openAccessibilityDialog,
 };
 
 watch(selectedItem, (value) => {
@@ -409,6 +471,11 @@ const saveTextSize = () => {
   currentTextSize.value = draftTextSize.value;
   writeStorage(TEXT_SIZE_STORAGE_KEY, currentTextSize.value);
   showTextSizeDialog.value = false;
+};
+
+const saveAccessibility = () => {
+  setAccessibility(draftAccessibility.value);
+  showAccessibilityDialog.value = false;
 };
 
 const saveLanguage = () => {
@@ -471,9 +538,40 @@ const saveLanguage = () => {
   margin-inline-end: calc(var(--spacing-50) * -1);
 }
 
+.settings-dialog__body :deep(.cdx-label),
 .settings-dialog__body :deep(.cdx-radio__label),
 .no-results {
   font-family: var(--font-family-system-sans);
+}
+
+.settings-accessibility {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-50);
+}
+
+.settings-accessibility :deep(.cdx-field) {
+  margin: 0;
+}
+
+.settings-accessibility :deep(.cdx-toggle-switch) {
+  align-items: flex-start;
+}
+
+.settings-accessibility :deep(.cdx-toggle-switch__label) {
+  padding-right: var(--spacing-100);
+}
+
+:global(.settings-accessibility-dialog .cdx-dialog__header) {
+  padding: var(--spacing-125) var(--spacing-150) var(--spacing-50) var(--spacing-150);
+}
+
+:global(.settings-accessibility-dialog .cdx-dialog__body) {
+  padding: 0 var(--spacing-150);
+}
+
+:global(.settings-accessibility-dialog .cdx-dialog__footer) {
+  padding: var(--spacing-125) var(--spacing-150) var(--spacing-150);
 }
 
 .no-results {

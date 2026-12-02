@@ -222,7 +222,7 @@ const {
   color: var(--color-subtle);
   font-size: var(--font-size-medium);
   font-style: italic;
-  font-weight: 400;
+  font-weight: var(--font-weight-normal);
   line-height: var(--line-height-medium);
   text-align: center;
 }

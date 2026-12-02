@@ -5,6 +5,7 @@ import '@wikimedia/codex/dist/codex.style.css';
 import './style.css';
 import App from './App.vue';
 import './theme';
+import './accessibility';
 import './composables/UseAnimation.js';
 import { i18n } from './locale';
 

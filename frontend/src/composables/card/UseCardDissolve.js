@@ -14,7 +14,7 @@ export function useCardDissolve({ cardRef, contentRef, phase, isPreview, submiss
   const face = computed(() => submission.value ?? (isPreview.value ? 'preview' : phase.value));
 
   const getTransition = (from, to) =>
-    from === 'cover' && to === 'form'
+    animationsEnabled() && from === 'cover' && to === 'form'
       ? {
           duration: SPLASH_DISSOLVE_DURATION,
           easing: springEasing(SPLASH_DISSOLVE_SPRING, SPLASH_DISSOLVE_DURATION),
@@ -27,7 +27,7 @@ export function useCardDissolve({ cardRef, contentRef, phase, isPreview, submiss
       const card = cardRef.value;
       const content = contentRef.value;
 
-      if (!card || !content || !animationsEnabled() || isBusy()) return;
+      if (!card || !content || isBusy()) return;
       if ((from === 'form' && to === 'preview') || (from === 'preview' && to === 'form')) return;
 
       const ghost = createCardGhost(card, content, 'card-view__ghost--dissolve');
@@ -40,6 +40,7 @@ export function useCardDissolve({ cardRef, contentRef, phase, isPreview, submiss
         duration,
         easing,
         fill: 'forwards',
+        force: true,
       });
 
       Promise.allSettled([fade.finished]).then(() => {

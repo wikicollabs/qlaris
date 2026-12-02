@@ -104,7 +104,7 @@ const start = () =>
   color: inherit;
 }
 
-/* HOME VIEW - TABLET POTRAIT & DESKTOP */
+/* HOME VIEW - TABLET PORTAIT & DESKTOP */
 @media (min-width: 640px) {
   .home-view {
     padding: var(--spacing-200);

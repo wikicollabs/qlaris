@@ -43,7 +43,6 @@
     <div class="region-dialog__body">
       <div class="region-dialog__scroll-content">
         <cdx-field
-          :label="$i18n('settings-region-label')"
           :hide-label="true"
           :is-fieldset="true"
         >

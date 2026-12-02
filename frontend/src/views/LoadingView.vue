@@ -1,14 +1,15 @@
 <template>
-  <section class="loading-view">
+  <section :class="['loading-view', { 'loading-view--static': motionReduced }]">
     <span class="loading-view__logo" aria-hidden="true">
       <qlaris-icon class="loading-view__icon" />
     </span>
-    <cdx-progress-bar />
+    <progress-bar />
   </section>
 </template>
 
 <script setup>
-import { CdxProgressBar } from '@wikimedia/codex';
+import ProgressBar from '../components/ProgressBar.vue';
+import { motionReduced } from '../composables/UseAnimation';
 import QlarisIcon from '../assets/QlarisIcon.vue';
 </script>
 
@@ -21,6 +22,10 @@ import QlarisIcon from '../assets/QlarisIcon.vue';
   align-items: center;
   gap: var(--spacing-100);
   padding: var(--spacing-100);
+}
+
+.loading-view--static {
+  gap: var(--spacing-150);
 }
 
 .loading-view__logo {
