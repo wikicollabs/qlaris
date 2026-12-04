@@ -97,7 +97,7 @@ export function useCardEditor({ card, cardNumber, isPreview, timers, expand, col
   const yearError = computed(() => {
     if (!isYearTouched.value) return '';
     if (dateYear.value === '') return 'card-year-empty-error';
-    return isYearValid.value ? '' : 'card-year-invalid-error';
+    return isYearValid.value ? '' : 'card-music-year-invalid-error';
   });
 
   const dayLabel = computed(() => {
