@@ -350,9 +350,6 @@
   "bat": {
     "autonym": "bat"
   },
-  "bat-smg": {
-    "autonym": "žemaitėška"
-  },
   "bax": {
     "autonym": "Bamum"
   },
@@ -384,9 +381,6 @@
     "autonym": "беларуская"
   },
   "be-tarask": {
-    "autonym": "беларуская (тарашкевіца)"
-  },
-  "be-x-old": {
     "autonym": "беларуская (тарашкевіца)"
   },
   "bej": {
@@ -977,9 +971,6 @@
   "de-ch": {
     "autonym": "Schweizer Hochdeutsch"
   },
-  "de-formal": {
-    "autonym": "Deutsch (Sie-Form)"
-  },
   "del": {
     "autonym": "del"
   },
@@ -1184,9 +1175,6 @@
   "es-es": {
     "autonym": "es-es"
   },
-  "es-formal": {
-    "autonym": "español (formal)"
-  },
   "es-mx": {
     "autonym": "es-mx"
   },
@@ -1273,9 +1261,6 @@
   },
   "fiu": {
     "autonym": "fiu"
-  },
-  "fiu-vro": {
-    "autonym": "võro"
   },
   "fj": {
     "autonym": "Na Vosa Vakaviti"
@@ -1447,6 +1432,9 @@
   },
   "gnq": {
     "autonym": "gnq"
+  },
+  "gog": {
+    "autonym": "gog"
   },
   "goh": {
     "autonym": "goh"
@@ -1651,9 +1639,6 @@
   },
   "hu": {
     "autonym": "magyar"
-  },
-  "hu-formal": {
-    "autonym": "magyar (formal)"
   },
   "hup": {
     "autonym": "hup"
@@ -1918,6 +1903,15 @@
   },
   "kfr": {
     "autonym": "kfr"
+  },
+  "kfx": {
+    "autonym": "kfx"
+  },
+  "kfx-deva": {
+    "autonym": "kfx-deva"
+  },
+  "kfx-takr": {
+    "autonym": "kfx-takr"
   },
   "kg": {
     "autonym": "Kongo"
@@ -2534,6 +2528,9 @@
   "mr": {
     "autonym": "मराठी"
   },
+  "mr-knda": {
+    "autonym": "mr-knda"
+  },
   "mr-modi": {
     "autonym": "mr-modi"
   },
@@ -2707,9 +2704,6 @@
   },
   "nl-cw": {
     "autonym": "nl-cw"
-  },
-  "nl-informal": {
-    "autonym": "Nederlands (informeel)"
   },
   "nl-nl": {
     "autonym": "nl-nl"
@@ -3307,9 +3301,6 @@
   },
   "roa": {
     "autonym": "roa"
-  },
-  "roa-rup": {
-    "autonym": "armãneashti"
   },
   "roa-tara": {
     "autonym": "tarandíne"
@@ -4451,9 +4442,6 @@
   "zh": {
     "autonym": "中文"
   },
-  "zh-classical": {
-    "autonym": "文言"
-  },
   "zh-cn": {
     "autonym": "中文（中国大陆）"
   },
@@ -4466,9 +4454,6 @@
   "zh-hk": {
     "autonym": "中文（香港）"
   },
-  "zh-min-nan": {
-    "autonym": "閩南語 / Bân-lâm-gí"
-  },
   "zh-mo": {
     "autonym": "中文（澳門）"
   },
@@ -4480,9 +4465,6 @@
   },
   "zh-tw": {
     "autonym": "中文（臺灣）"
-  },
-  "zh-yue": {
-    "autonym": "粵語"
   },
   "zmi": {
     "autonym": "zmi"

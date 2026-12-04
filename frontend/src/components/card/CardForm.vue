@@ -11,6 +11,8 @@
       <div class="card-view__form">
         <h4 v-if="!hasSavedValue" class="card-view__heading card-view__prompt">
           {{ $i18n('card-form-heading') }}
+          <br />
+          {{ $i18n('card-form-hint') }}
         </h4>
         <div class="card-view__fields">
           <div
