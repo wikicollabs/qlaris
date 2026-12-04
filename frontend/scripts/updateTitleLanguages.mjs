@@ -14,7 +14,7 @@ const OUTPUT_PATH = path.join(FRONTEND_ROOT, 'src', 'catalog', 'titleLanguages.j
 
 const API_ENDPOINT = 'https://www.wikidata.org/w/api.php';
 const USER_AGENT = 'qlaris-updateTitleLanguages/1.0 (https://github.com/wikicollabs/qlaris)';
-const CONTEXT = 'term-lexicographical';
+const CONTEXT = 'monolingualtext';
 
 const LANG_CODE_PATTERN = /^[a-z]{2,3}(?:-[a-z0-9]+)*$/;
 
