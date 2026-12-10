@@ -3,7 +3,6 @@ import {
   CURRENT_YEAR,
   DATE_PATTERN,
   MAX_YEAR,
-  MIN_YEAR,
   PICKER_BUTTON_ID,
   PICKER_INPUT_ID,
   dateField,
@@ -23,7 +22,15 @@ import { translate } from '../../locale';
 import { createStatementValues } from './CardStatementHelpers';
 import { findTitleLanguage } from '../../services/titleLanguages';
 
-export function useCardEditor({ card, cardNumber, isPreview, timers, expand, collapse }) {
+export function useCardEditor({
+  card,
+  cardNumber,
+  isPreview,
+  minYear,
+  timers,
+  expand,
+  collapse,
+}) {
   const precisionOptions = [
     { value: 'year', label: translate('card-precision-year') },
     { value: 'month', label: translate('card-precision-month') },
@@ -91,13 +98,13 @@ export function useCardEditor({ card, cardNumber, isPreview, timers, expand, col
 
   const isYearValid = computed(() => {
     const year = Number(dateYear.value);
-    return Number.isInteger(year) && year >= MIN_YEAR && year <= MAX_YEAR;
+    return Number.isInteger(year) && year >= minYear.value && year <= MAX_YEAR;
   });
 
   const yearError = computed(() => {
     if (!isYearTouched.value) return '';
     if (dateYear.value === '') return 'card-year-empty-error';
-    return isYearValid.value ? '' : 'card-music-year-invalid-error';
+    return isYearValid.value ? '' : 'card-year-invalid-error';
   });
 
   const dayLabel = computed(() => {
@@ -281,7 +288,7 @@ export function useCardEditor({ card, cardNumber, isPreview, timers, expand, col
   const stepYear = (delta) => {
     const year = Number(dateYear.value);
     const next = dateYear.value === '' || !Number.isFinite(year) ? CURRENT_YEAR : year + delta;
-    dateYear.value = Math.min(Math.max(Math.trunc(next), MIN_YEAR), MAX_YEAR);
+    dateYear.value = Math.min(Math.max(Math.trunc(next), minYear.value), MAX_YEAR);
   };
 
   const openDatePicker = async () => {

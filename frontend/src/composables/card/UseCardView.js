@@ -9,7 +9,6 @@ import {
   DEFAULT_CARD,
   LOADING_DURATION,
   MAX_YEAR,
-  MIN_YEAR,
   NEXT_BUTTON_ID,
   PICKER_BUTTON_ID,
   PICKER_INPUT_ID,
@@ -26,6 +25,8 @@ import {
   YEAR_INPUT_ID,
   dateField,
   fields,
+  getMinYear,
+  resolveYearError,
   months,
   titleField,
 } from './CardViewConfig';
@@ -47,6 +48,8 @@ import { useCardSkip } from './UseCardSkip';
 
 export function useCardView(props, emit) {
   const category = computed(() => findCategory(props.category));
+  const minYear = computed(() => getMinYear(category.value.id));
+  const getYearErrorKey = (errorKey) => resolveYearError(category.value.id, errorKey);
 
   const cardNumber = ref(1);
   const discoveredItems = ref([]);
@@ -203,7 +206,15 @@ export function useCardView(props, emit) {
     restoreEditor,
     initialValues,
     ...editor
-  } = useCardEditor({ card, cardNumber, isPreview, timers, expand, collapse });
+  } = useCardEditor({
+    card,
+    cardNumber,
+    isPreview,
+    minYear,
+    timers,
+    expand,
+    collapse,
+  });
 
   const changes = useCardChanges({
     savedTitle: editor.savedTitle,
@@ -603,7 +614,8 @@ export function useCardView(props, emit) {
   });
 
   return {
-    MIN_YEAR,
+    minYear,
+    getYearErrorKey,
     MAX_YEAR,
     YEAR_INPUT_ID,
     PICKER_INPUT_ID,

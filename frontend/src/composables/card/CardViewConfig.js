@@ -44,8 +44,18 @@ export const SPLASH_DISSOLVE_DURATION = 268;
 export const SPLASH_DISSOLVE_SPRING = { mass: 2, stiffness: 2200, damping: 120 };
 export const TOAST_DURATION = 2750;
 export const TOAST_DISMISS_GRACE = 1000;
-export const MIN_YEAR = 1800;
+export const DEFAULT_MIN_YEAR = 1800;
+export const MIN_YEAR_BY_CATEGORY = {
+  music: 1857,
+};
+export const DEFAULT_YEAR_ERROR = 'card-year-invalid-error';
+export const CUSTOM_YEAR_ERROR_BY_CATEGORY = {};
 export const MAX_YEAR = 9999;
+export const getMinYear = (categoryId) => MIN_YEAR_BY_CATEGORY[categoryId] ?? DEFAULT_MIN_YEAR;
+export const resolveYearError = (categoryId, errorKey) =>
+  errorKey === DEFAULT_YEAR_ERROR
+    ? CUSTOM_YEAR_ERROR_BY_CATEGORY[categoryId] ?? DEFAULT_YEAR_ERROR
+    : errorKey;
 export const CURRENT_YEAR = new Date().getFullYear();
 export const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 export const ENTITY_LABEL_ID_PATTERN = /^(.*)(\s\(Q\d+\))$/;
