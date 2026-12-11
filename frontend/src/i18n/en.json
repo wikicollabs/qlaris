@@ -96,7 +96,7 @@
   "card-year-increase": "Increase year",
   "card-open-calendar": "Open calendar",
   "card-year-empty-error": "Year can't be empty",
-  "card-music-year-invalid-error": "Year must be more than 1857 CE (Gregorian)",
+  "card-year-invalid-error": "Year must be more than $1 CE (Gregorian)",
   "card-select-date": "Select date",
   "card-next": "Next",
   "card-cancel": "Cancel",

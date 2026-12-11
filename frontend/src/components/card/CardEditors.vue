@@ -95,7 +95,7 @@
                   v-model="dateYear"
                   class="card-view__control card-view__year"
                   input-type="number"
-                  :min="MIN_YEAR"
+                  :min="minYear"
                   :max="MAX_YEAR"
                   :status="yearError ? 'error' : 'default'"
                   :placeholder="$i18n('card-enter-year')"
@@ -109,7 +109,7 @@
                 </cdx-button>
               </div>
               <cdx-message v-if="yearError" type="error" inline>
-                {{ $i18n(yearError) }}
+                {{ $i18n(getYearErrorKey(yearError), minYear) }}
               </cdx-message>
             </div>
           </div>
@@ -173,7 +173,8 @@ import { cdxIconAdd, cdxIconCalendar, cdxIconSubtract } from '@wikimedia/codex-i
 import SearchableSelect from '../SearchableSelect.vue';
 
 const {
-  MIN_YEAR,
+  minYear,
+  getYearErrorKey,
   MAX_YEAR,
   YEAR_INPUT_ID,
   PICKER_BUTTON_ID,
