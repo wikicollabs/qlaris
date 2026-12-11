@@ -1,12 +1,14 @@
 <template>
-  <header class="card-view__preview-header">
+  <header class="card-view__preview-header" @pointerdown="onHeaderPointerDown">
     <h4 class="card-view__heading card-view__clamp">{{ $i18n('card-preview-heading') }}</h4>
   </header>
 
   <div class="card-view__body">
     <div class="card-view__preview">
       <div class="card-view__preview-item">
-        <card-cover class="card-view__preview-cover" :cover="card.cover" />
+        <div class="card-view__preview-cover-frame">
+          <card-cover class="card-view__preview-cover" :cover="card.cover" />
+        </div>
         <div class="card-view__summary--stacked">
           <h4 class="card-view__heading card-view__clamp">{{ title }}</h4>
           <p class="card-view__text card-view__clamp">
@@ -83,6 +85,7 @@ const {
   previewStatements,
   closePreview,
   submit,
+  onHeaderPointerDown,
 } = inject('cardView');
 </script>
 
@@ -158,6 +161,8 @@ const {
   padding: var(--spacing-100);
   background: var(--color-gray600);
   color: var(--color-inverted-fixed);
+  touch-action: none;
+  user-select: none;
 }
 
 .card-view__preview {
@@ -176,12 +181,24 @@ const {
   gap: var(--spacing-75);
 }
 
-.card-view__preview-cover {
+.card-view__preview-cover-frame {
+  display: flex;
   flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
   width: 4rem;
   height: 4rem;
+}
+
+.card-view__preview-cover {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
   border-radius: var(--border-radius-base);
-  object-fit: cover;
 }
 
 .card-view__summary--stacked {

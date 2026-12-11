@@ -51,7 +51,9 @@
           <card-form v-else-if="isForm" />
 
           <template v-else-if="isLoaded">
-            <card-cover class="card-view__cover" :cover="card.cover" />
+            <div class="card-view__cover-frame">
+              <card-cover class="card-view__cover" :cover="card.cover" />
+            </div>
             <div class="card-view__details">
               <h4 class="card-view__heading">{{ title }}</h4>
               <p class="card-view__text">
@@ -353,12 +355,24 @@ const {
   color: var(--color-inverted-fixed);
 }
 
-.card-view__cover {
+.card-view__cover-frame {
+  display: flex;
   flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
   width: 8rem;
   height: 8rem;
+}
+
+.card-view__cover {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
   border-radius: var(--border-radius-base);
-  object-fit: cover;
 }
 
 .card-view__details {
