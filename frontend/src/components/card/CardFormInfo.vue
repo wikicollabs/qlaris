@@ -262,9 +262,11 @@ const {
   inset-inline-start: calc(100% - var(--item-gap) - var(--item-thumb));
   width: var(--item-thumb);
   height: var(--item-thumb);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 0;
   border: 0;
-  border-radius: var(--border-radius-base);
   background: none;
   cursor: pointer;
   transition:
@@ -282,10 +284,13 @@ const {
 
 .card-view__thumbnail-image {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
   border-radius: var(--border-radius-base);
-  object-fit: cover;
 }
 
 .card-view__info {
